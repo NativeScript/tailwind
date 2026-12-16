@@ -16,6 +16,8 @@ Makes using [Tailwind CSS](https://tailwindcss.com/) in NativeScript a whole lot
 ## Usage
 
 > **Note:** This guide assumes you are using `@nativescript/webpack@5.x` or higher. If you have not upgraded yet, please read the docs below for usage with older `@nativescript/webpack` versions (applicable to Tailwind CSS v3).
+>
+> The Tailwind CSS v4 setup is the same with `@nativescript/vite`.
 
 ### Tailwind CSS v4
 
@@ -114,7 +116,32 @@ Start using tailwind in your app.
 
 Manual PostCSS configuration is typically **not required** for **Tailwind CSS v4**. `@nativescript/tailwind` handles the necessary setup automatically.
 
-However, if you need to add *other* PostCSS plugins alongside Tailwind v4, create a `postcss.config.js` (or other supported formats, see https://github.com/webpack-contrib/postcss-loader#config-files) and include `@nativescript/tailwind`:
+#### With `@nativescript/vite`
+
+`@nativescript/tailwind` passes its PostCSS plugins to Vite inline, and Vite doesn't read a `postcss.config.js` when it has an inline config. Add your own plugins in `vite.config.mts` instead. They run after the ones `@nativescript/tailwind` adds:
+
+```ts
+// vite.config.mts
+import { defineConfig, mergeConfig } from 'vite';
+import { typescriptConfig } from '@nativescript/vite/typescript'; // or your app's flavor
+import myPlugin from 'my-postcss-plugin';
+
+export default defineConfig(({ mode }) =>
+  mergeConfig(typescriptConfig({ mode }), {
+    css: { postcss: { plugins: [myPlugin()] } },
+  }),
+);
+```
+
+To replace the plugins instead, leave out the config `@nativescript/tailwind` adds (requires `@nativescript/vite` 8.4 or later). Vite then reads your `postcss.config.js`, which has to set up Tailwind itself:
+
+```ts
+typescriptConfig({ mode }, { baseConfig: { dependencyConfigs: { exclude: ['@nativescript/tailwind'] } } });
+```
+
+#### With `@nativescript/webpack`
+
+If you need to add *other* PostCSS plugins alongside Tailwind v4, create a `postcss.config.js` (or other supported formats, see https://github.com/webpack-contrib/postcss-loader#config-files) and include `@nativescript/tailwind`:
 
 ```js
 // postcss.config.js (Example for v4 with other plugins)
