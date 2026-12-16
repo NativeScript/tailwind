@@ -1,3 +1,13 @@
+## 4.2.0 (2026-12-16)
+
+### 🩹 Fixes
+
+- **vite:** build the PostCSS config on each call ([#239](https://github.com/NativeScript/tailwind/pull/239))
+
+### ❤️ Thank You
+
+- Nathan Walker @NathanWalker
+
 ## 4.1.0 (2026-10-06)
 
 ### 🚀 Features
