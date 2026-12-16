@@ -25,31 +25,34 @@ const require = createRequire(import.meta.url);
 // 4. @csstools/postcss-is-pseudo-class
 //    Flatten `:is()` and `:not()` because NativeScript's selector matcher does
 //    not support `:is()` natively.
-let postcssConfig = "./postcss.config.js";
+function createPostcssConfig() {
+  try {
+    const tailwindcssPostcss = require("@tailwindcss/postcss");
+    const nsTailwind = require("./src/index.js");
+    const postcssPresetEnv = require("postcss-preset-env");
+    const postcssIsPseudoClass = require("@csstools/postcss-is-pseudo-class");
 
-try {
-  const tailwindcssPostcss = require("@tailwindcss/postcss");
-  const nsTailwind = require("@nativescript/tailwind");
-  const postcssPresetEnv = require("postcss-preset-env");
-  const postcssIsPseudoClass = require("@csstools/postcss-is-pseudo-class");
-
-  postcssConfig = {
-    plugins: [
-      postcssPresetEnv(),
-      tailwindcssPostcss({ optimize: false }),
-      nsTailwind,
-      postcssIsPseudoClass(),
-    ],
-  };
-} catch (e) {
-  console.warn(
-    "[ns-tailwind] Inline PostCSS chain unavailable, falling back to ./postcss.config.js. Cause:",
-    e?.message ?? e,
-  );
+    return {
+      plugins: [
+        postcssPresetEnv(),
+        tailwindcssPostcss({ optimize: false }),
+        nsTailwind,
+        postcssIsPseudoClass(),
+      ],
+    };
+  } catch (e) {
+    console.warn(
+      "[ns-tailwind] Inline PostCSS chain unavailable, falling back to ./postcss.config.js. Cause:",
+      e?.message ?? e,
+    );
+    return "./postcss.config.js";
+  }
 }
 
+// Vite's `mergeConfig` shares nested objects with its result, so each call must
+// return a new config: the app may change the one it gets in place.
 export default () => ({
   css: {
-    postcss: postcssConfig,
+    postcss: createPostcssConfig(),
   },
 });
